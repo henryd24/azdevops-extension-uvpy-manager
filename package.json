@@ -22,11 +22,11 @@
     "azure-pipelines-tool-lib": "^2.283.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^7.29.16",
     "@babel/preset-env": "^7.29.0",
-    "@babel/preset-typescript": "^7.29.0",
+    "@babel/preset-typescript": "^7.29.16",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
     "js-yaml": "^5.5.0",
