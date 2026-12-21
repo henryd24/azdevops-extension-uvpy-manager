@@ -19,17 +19,17 @@
   "license": "MIT",
   "dependencies": {
     "azure-pipelines-task-lib": "^5.283.3",
-    "azure-pipelines-tool-lib": "^2.283.0"
+    "azure-pipelines-tool-lib": "^2.284.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^7.29.19",
     "@babel/preset-env": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
-    "js-yaml": "^5.5.1",
+    "js-yaml": "^5.6.0",
     "tfx-cli": "^0.24.2",
     "typescript": "^7.0.2"
   },
