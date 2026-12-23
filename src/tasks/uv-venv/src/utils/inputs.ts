@@ -12,6 +12,8 @@ export interface VenvInputs extends CommonInputs {
   requirementsFile: string;
   syncArgs: string;
   activate: boolean;
+  /** Deja `pip` dentro del venv. */
+  seedPip: boolean;
 }
 
 export function getInputs(): VenvInputs {
@@ -28,5 +30,6 @@ export function getInputs(): VenvInputs {
     requirementsFile: tl.getInput("requirementsFile", false)?.trim() || "requirements.txt",
     syncArgs: tl.getInput("syncArgs", false)?.trim() ?? "",
     activate: tl.getBoolInput("activate", false),
+    seedPip: tl.getBoolInput("seedPip", false),
   };
 }

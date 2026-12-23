@@ -272,6 +272,7 @@ Outputs: `uvPath`, `uvVersion`, `uvCacheHit` (`true` si salió del tool cache de
 | `versions` | | Versiones a instalar. |
 | `pythonVersionFile` | `.python-version` | Se usa solo si `versions` está vacío. |
 | `setDefault` | `true` | La primera versión queda como default: `python` y `python3` la usan en los pasos siguientes (`UV_PYTHON` + PATH). |
+| `allowPipInstall` | `false` | Permite `pip install` directo sobre el Python default gestionado por uv (define `PIP_BREAK_SYSTEM_PACKAGES=1`). Desactivado por defecto: sin él, `pip` falla con `externally-managed-environment` (PEP 668). Es preferible `UvVenv`; en agentes propios esos paquetes persisten entre ejecuciones. |
 | `writePythonVersionFile` | `false` | Crea `.python-version` con `uv python pin` (solo si las versiones vienen del input). |
 | `pythonPreference` | `managed` | `managed`, `only-managed`, `system` u `only-system` (con esta última no se descarga nada). |
 | `pythonInstallMirror` | | Mirror de python-build-standalone, para agentes sin internet. |
@@ -286,6 +287,7 @@ Outputs: `pythonPath`, `pythonVersion` y `pythonInstalledVersions` (JSON con `re
 | `venvPath` | `.venv` | Ruta del venv, relativa al directorio de trabajo. Si existe se reutiliza. |
 | `pythonVersion` | | Versión de Python del venv. Vacío = la default de `UvPython`, `.python-version` o la que encuentre uv. |
 | `clear` | `false` | Recrea el venv si ya existe (`uv venv --clear`). |
+| `seedPip` | `true` | Incluye `pip` en el venv (también lo añade a un venv reutilizado que no lo tenga), así `pip install` en los pasos siguientes instala dentro del venv. |
 | `syncMode` | `none` | `none`, `project` (`uv sync`) o `requirements` (`uv pip install -r`). |
 | `requirementsFile` | `requirements.txt` | Se usa con `syncMode: requirements`. |
 | `syncArgs` | | Argumentos extra para `uv sync` / `uv pip install` (`--frozen`, `--group dev`, `--index-url ...`). |

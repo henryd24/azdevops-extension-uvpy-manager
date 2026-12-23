@@ -1,9 +1,8 @@
-import * as path from "node:path";
 import * as tl from "azure-pipelines-task-lib";
 import { IExecSyncOptions } from "azure-pipelines-task-lib/toolrunner";
 import { ensureUv, formatTable, group, mdTable, publishSummary, section } from "../../../shared";
 import { getInputs } from "./utils/inputs";
-import { InstalledPython, installPythons, parsePythonVersion, uvPythonEnv } from "./utils/python";
+import { InstalledPython, installPythons, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "./utils/python";
 
 function readVersion(pythonPath: string): string {
   const result = tl.tool(pythonPath).arg("--version").execSync({ silent: true } as IExecSyncOptions);
@@ -44,8 +43,18 @@ async function run(): Promise<void> {
 
     if (inputs.setDefault) {
       tl.setVariable("UV_PYTHON", primary.path);
-      if (primary.managed) tl.prependPath(path.dirname(primary.path));
+      if (primary.managed) pythonPathDirs(primary.path).forEach((dir) => tl.prependPath(dir));
       console.log(`Default Python: ${primary.version} (${primary.path})`);
+    }
+
+    if (inputs.allowPipInstall) {
+      // Los Python de uv están marcados EXTERNALLY-MANAGED (PEP 668). No se toca el Python del sistema.
+      if (inputs.setDefault && primary.managed) {
+        tl.setVariable("PIP_BREAK_SYSTEM_PACKAGES", "1");
+        console.log("'pip install' is allowed on the default Python (PIP_BREAK_SYSTEM_PACKAGES=1)");
+      } else {
+        tl.warning("'allowPipInstall' was ignored: it only applies to a uv managed Python set as default");
+      }
     }
 
     reportInstalled(installed, primary, inputs.setDefault);
