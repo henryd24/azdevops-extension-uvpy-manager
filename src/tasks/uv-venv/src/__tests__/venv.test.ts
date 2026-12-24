@@ -3,7 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { runUv, UvInfo } from "../../../../shared/uv";
 import { VenvInputs } from "../utils/inputs";
-import { createVenv, venvEnv, venvLayout } from "../utils/venv";
+import { createVenv, venvEnv, venvLayout, venvPip } from "../utils/venv";
 
 jest.mock("../../../../shared/uv", () => ({ runUv: jest.fn() }));
 const mockedRunUv = runUv as jest.MockedFunction<typeof runUv>;
@@ -20,6 +20,7 @@ const inputs = (over: Partial<VenvInputs> = {}): VenvInputs => ({
   requirementsFile: "requirements.txt",
   syncArgs: "",
   activate: true,
+  seedPip: false,
   ...over,
 });
 const argsOf = () => mockedRunUv.mock.calls.map((c) => c[1]);
@@ -64,6 +65,26 @@ describe("createVenv", () => {
 
     expect((await createVenv(uv, inputs({ clear: true }))).created).toBe(true);
     expect(argsOf()).toEqual([["venv", dir, "--clear"]]);
+  });
+
+  it("seeds pip into a new venv", async () => {
+    await createVenv(uv, inputs({ seedPip: true }));
+    const dir = path.join(cwd, ".venv");
+    expect(argsOf()[0]).toEqual(["venv", dir, "--seed"]);
+  });
+
+  it("adds pip to a reused venv that does not have it", async () => {
+    const layout = venvLayout(path.join(cwd, ".venv"));
+    fs.mkdirSync(layout.binDir, { recursive: true });
+    fs.writeFileSync(path.join(layout.dir, "pyvenv.cfg"), "");
+
+    await createVenv(uv, inputs({ seedPip: true }));
+    expect(argsOf()).toEqual([["pip", "install", "--python", layout.python, "pip"]]);
+
+    mockedRunUv.mockClear();
+    fs.writeFileSync(venvPip(layout), "");
+    await createVenv(uv, inputs({ seedPip: true }));
+    expect(mockedRunUv).not.toHaveBeenCalled();
   });
 
   it("runs uv sync with the extra args in project mode", async () => {

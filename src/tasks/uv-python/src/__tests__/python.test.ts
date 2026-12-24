@@ -1,6 +1,6 @@
 import { runUv, UvInfo } from "../../../../shared/uv";
 import { PythonInputs } from "../utils/inputs";
-import { installPythons, isInside, lastLine, parsePythonVersion, uvPythonEnv } from "../utils/python";
+import { installPythons, isInside, lastLine, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "../utils/python";
 
 jest.mock("../../../../shared/uv", () => ({ runUv: jest.fn() }));
 const mockedRunUv = runUv as jest.MockedFunction<typeof runUv>;
@@ -13,6 +13,7 @@ const base: PythonInputs = {
   versions: ["3.13", "3.12"],
   versionSource: "input",
   setDefault: true,
+  allowPipInstall: false,
   writePythonVersionFile: false,
   pythonPreference: "managed",
 };
@@ -42,6 +43,10 @@ describe("helpers", () => {
     expect(isInside("/usr/bin/python3", "/uv/python", false)).toBe(false);
     expect(isInside("C:\\Users\\a\\uv\\python\\cp\\python.exe", "c:\\users\\a\\UV\\python", true)).toBe(true);
     expect(isInside("D:\\x\\python.exe", "C:\\uv\\python", true)).toBe(false);
+  });
+  it("pythonPathDirs adds Scripts (where pip lives) on Windows", () => {
+    expect(pythonPathDirs("/uv/python/cp/bin/python3.12", false)).toEqual(["/uv/python/cp/bin"]);
+    expect(pythonPathDirs("C:\\uv\\cp\\python.exe", true)).toEqual(["C:\\uv\\cp\\Scripts", "C:\\uv\\cp"]);
   });
   it("uvPythonEnv", () => {
     expect(uvPythonEnv({ pythonPreference: "managed" })).toEqual({ UV_PYTHON_PREFERENCE: "managed" });

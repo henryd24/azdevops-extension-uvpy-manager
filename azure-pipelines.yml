@@ -80,6 +80,12 @@ stages:
             displayName: UvPython 3.12 (explicit)
           - script: node scripts/expect.js "python --version" "Python 3.12"
             displayName: python resolves to 3.12
+          - script: node scripts/run-task.js uv-python versions=3.12 setDefault=true allowPipInstall=true
+            displayName: UvPython with pip install allowed
+          - script: pip install six
+            displayName: pip install on the managed Python (PEP 668)
+          - script: node scripts/expect.js "python -c \"import six; print(six.__file__)\"" "python"
+            displayName: Package landed in the default Python
           - script: node scripts/run-task.js uv-python versions= pythonVersionFile=.python-version setDefault=false workingDirectory=$(FIXTURE)
             name: pyfile
             displayName: UvPython from .python-version
@@ -87,11 +93,13 @@ stages:
             displayName: Version read from the file
 
           # --- UvVenv
-          - script: node scripts/run-task.js uv-venv syncMode=project activate=true workingDirectory=$(FIXTURE)
+          - script: node scripts/run-task.js uv-venv syncMode=project activate=true seedPip=true workingDirectory=$(FIXTURE)
             name: venv
             displayName: UvVenv (uv sync)
           - script: node scripts/expect.js "python tests/fixtures/check_env.py" ".venv"
             displayName: Venv is active and has the dependencies
+          - script: node scripts/expect.js "pip --version" ".venv"
+            displayName: pip belongs to the venv
           - script: node scripts/run-task.js uv-venv venvPath=env-req syncMode=requirements activate=false workingDirectory=$(FIXTURE)
             displayName: UvVenv (requirements)
 

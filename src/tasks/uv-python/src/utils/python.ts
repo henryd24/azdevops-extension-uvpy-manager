@@ -48,6 +48,16 @@ export function isInside(child: string, parent: string, windows = process.platfo
 }
 
 /**
+ * Carpetas a añadir al PATH para un intérprete gestionado. En Windows `python.exe` está en la
+ * raíz y `pip.exe` (y los comandos que instale pip) en `Scripts`.
+ */
+export function pythonPathDirs(pythonPath: string, windows = process.platform === "win32"): string[] {
+  const p = windows ? path.win32 : path.posix;
+  const dir = p.dirname(pythonPath);
+  return windows ? [p.join(dir, "Scripts"), dir] : [dir];
+}
+
+/**
  * Instala (salvo `only-system`) y resuelve cada versión pedida.
  * `readVersion` ejecuta `<python> --version` (inyectable para los tests).
  */

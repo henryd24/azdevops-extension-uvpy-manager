@@ -43,6 +43,14 @@
       "helpMarkDown": "Maps to `uv venv --clear`."
     },
     {
+      "name": "seedPip",
+      "type": "boolean",
+      "label": "Include pip in the venv",
+      "defaultValue": "true",
+      "required": false,
+      "helpMarkDown": "Keeps `pip` inside the venv so `pip install` in later steps installs into it (`uv venv --seed`; added to a reused venv that lacks it). Without it, `pip` comes from another Python in the PATH. Disable if you only use `uv pip`."
+    },
+    {
       "name": "syncMode",
       "type": "pickList",
       "label": "Dependencies",

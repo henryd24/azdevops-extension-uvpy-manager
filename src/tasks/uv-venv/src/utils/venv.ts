@@ -24,6 +24,11 @@ export function venvLayout(dir: string, windows = process.platform === "win32"):
   return { dir, binDir, python: p.join(binDir, windows ? "python.exe" : "python") };
 }
 
+/** Ejecutable de pip dentro del venv. */
+export function venvPip(layout: VenvLayout, windows = process.platform === "win32"): string {
+  return (windows ? path.win32 : path.posix).join(layout.binDir, windows ? "pip.exe" : "pip");
+}
+
 /** Un venv válido siempre tiene pyvenv.cfg en su raíz. */
 export function venvExists(dir: string): boolean {
   return fs.existsSync(path.join(dir, "pyvenv.cfg"));
@@ -38,6 +43,8 @@ export function venvEnv(dir: string): Record<string, string> {
  * Crea (o reutiliza) el venv y sincroniza las dependencias según `syncMode`.
  *  - project:       `uv sync [args]`   (pyproject.toml / uv.lock)
  *  - requirements:  `uv pip install -r <archivo> [args]`
+ * Con `seedPip` el venv queda siempre con su propio `pip`: sin él, el comando `pip` de los
+ * pasos siguientes saldría de otro Python del PATH e instalaría fuera del venv.
  */
 export async function createVenv(uv: UvInfo, inputs: VenvInputs): Promise<VenvResult> {
   const cwd = inputs.workingDirectory;
@@ -56,6 +63,7 @@ export async function createVenv(uv: UvInfo, inputs: VenvInputs): Promise<VenvRe
     const args = ["venv", layout.dir];
     if (inputs.pythonVersion) args.push("--python", inputs.pythonVersion);
     if (inputs.clear) args.push("--clear");
+    if (inputs.seedPip) args.push("--seed");
     await runUv(uv, args, { cwd, env });
   } else {
     console.log(`Reusing the existing virtual environment at ${layout.dir} (enable 'Recreate if it exists' to replace it)`);
@@ -67,6 +75,10 @@ export async function createVenv(uv: UvInfo, inputs: VenvInputs): Promise<VenvRe
   } else if (inputs.syncMode === "requirements") {
     // --python explícito: UV_PYTHON (lo deja exportado UvPython) tiene prioridad sobre VIRTUAL_ENV.
     await runUv(uv, ["pip", "install", "--python", layout.python, "-r", requirements, ...extra], { cwd, env });
+  }
+  // Venv reutilizado (creado sin pip) o recreado por `uv sync`.
+  if (inputs.seedPip && !fs.existsSync(venvPip(layout))) {
+    await runUv(uv, ["pip", "install", "--python", layout.python, "pip"], { cwd, env });
   }
   return { ...layout, created };
 }
