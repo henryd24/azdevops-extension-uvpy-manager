@@ -47,6 +47,14 @@
       "helpMarkDown": "Makes the first version the default for the following steps: sets UV_PYTHON to its path and, for interpreters managed by uv, puts it first in the PATH so `python` and `python3` resolve to it."
     },
     {
+      "name": "ensurePip",
+      "type": "boolean",
+      "label": "Ensure pip is installed",
+      "defaultValue": "true",
+      "required": false,
+      "helpMarkDown": "Makes sure every Python managed by uv has its own `pip`, installing it only when it is missing. With 'Use the first version as default', `pip` in the following steps belongs to that Python. System interpreters are never modified. This does not lift PEP 668: see 'Allow pip install on the default Python'."
+    },
+    {
       "name": "allowPipInstall",
       "type": "boolean",
       "label": "Allow pip install on the default Python",

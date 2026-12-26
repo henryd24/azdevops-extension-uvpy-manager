@@ -1,6 +1,6 @@
 import { runUv, UvInfo } from "../../../../shared/uv";
 import { PythonInputs } from "../utils/inputs";
-import { installPythons, isInside, lastLine, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "../utils/python";
+import { ensurePip, installPythons, isInside, lastLine, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "../utils/python";
 
 jest.mock("../../../../shared/uv", () => ({ runUv: jest.fn() }));
 const mockedRunUv = runUv as jest.MockedFunction<typeof runUv>;
@@ -14,6 +14,7 @@ const base: PythonInputs = {
   versionSource: "input",
   setDefault: true,
   allowPipInstall: false,
+  ensurePip: true,
   writePythonVersionFile: false,
   pythonPreference: "managed",
 };
@@ -96,5 +97,31 @@ describe("installPythons", () => {
     );
     const result = await installPythons(uv, { ...base, versions: ["3.12"] }, () => "3.12.3");
     expect(result.primary.managed).toBe(false);
+  });
+});
+
+describe("ensurePip", () => {
+  const python = (path: string, managed = true) => ({ request: "3.12", path, version: "3.12.8", managed });
+
+  beforeEach(() => mockedRunUv.mockReset());
+
+  it("does nothing when pip is already next to the interpreter", async () => {
+    await ensurePip(uv, base, [python("/uv/cp/bin/python3.12")], false, (file) => file === "/uv/cp/bin/pip");
+    expect(mockedRunUv).not.toHaveBeenCalled();
+  });
+
+  it("installs pip once per managed interpreter that lacks it", async () => {
+    const managed = python("/uv/cp/bin/python3.12");
+    await ensurePip(uv, base, [managed, managed, python("/usr/bin/python3", false)], false, () => false);
+    expect(mockedRunUv).toHaveBeenCalledTimes(1);
+    expect(mockedRunUv.mock.calls[0][1]).toEqual([
+      "pip", "install", "--python", "/uv/cp/bin/python3.12", "--break-system-packages", "--reinstall", "pip",
+    ]);
+  });
+
+  it("looks for pip.exe in Scripts on Windows", async () => {
+    const exists = jest.fn(() => true);
+    await ensurePip(uv, base, [python("C:\\uv\\cp\\python.exe")], true, exists);
+    expect(exists).toHaveBeenCalledWith("C:\\uv\\cp\\Scripts\\pip.exe");
   });
 });

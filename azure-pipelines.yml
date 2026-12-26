@@ -80,6 +80,8 @@ stages:
             displayName: UvPython 3.12 (explicit)
           - script: node scripts/expect.js "python --version" "Python 3.12"
             displayName: python resolves to 3.12
+          - script: node scripts/expect.js "pip --version" "cpython-3.12"
+            displayName: pip belongs to the default Python
           - script: node scripts/run-task.js uv-python versions=3.12 setDefault=true allowPipInstall=true
             displayName: UvPython with pip install allowed
           - script: pip install six

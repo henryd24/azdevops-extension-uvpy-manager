@@ -1,3 +1,4 @@
+import * as fs from "node:fs";
 import * as path from "node:path";
 import { runUv, UvInfo } from "../../../../shared/uv";
 import { PythonInputs } from "./inputs";
@@ -55,6 +56,34 @@ export function pythonPathDirs(pythonPath: string, windows = process.platform ==
   const p = windows ? path.win32 : path.posix;
   const dir = p.dirname(pythonPath);
   return windows ? [p.join(dir, "Scripts"), dir] : [dir];
+}
+
+/**
+ * Deja `pip` junto a cada intérprete gestionado por uv. Ya lo traen de serie, así que solo se
+ * instala si falta. El Python del sistema no se toca.
+ */
+export async function ensurePip(
+  uv: UvInfo,
+  inputs: PythonInputs,
+  installed: InstalledPython[],
+  windows = process.platform === "win32",
+  exists: (file: string) => boolean = fs.existsSync,
+): Promise<void> {
+  const p = windows ? path.win32 : path.posix;
+  const interpreters = new Set(installed.filter((python) => python.managed).map((python) => python.path));
+  for (const python of interpreters) {
+    const dir = p.dirname(python);
+    const pip = windows ? p.join(dir, "Scripts", "pip.exe") : p.join(dir, "pip");
+    if (exists(pip)) {
+      console.log(`pip is available: ${pip}`);
+      continue;
+    }
+    // --reinstall: también regenera el comando si el módulo está pero falta el ejecutable.
+    await runUv(uv, ["pip", "install", "--python", python, "--break-system-packages", "--reinstall", "pip"], {
+      cwd: inputs.workingDirectory,
+      env: uvPythonEnv(inputs),
+    });
+  }
 }
 
 /**
