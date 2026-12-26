@@ -2,7 +2,7 @@ import * as tl from "azure-pipelines-task-lib";
 import { IExecSyncOptions } from "azure-pipelines-task-lib/toolrunner";
 import { ensureUv, formatTable, group, mdTable, publishSummary, section } from "../../../shared";
 import { getInputs } from "./utils/inputs";
-import { InstalledPython, installPythons, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "./utils/python";
+import { ensurePip, InstalledPython, installPythons, parsePythonVersion, pythonPathDirs, uvPythonEnv } from "./utils/python";
 
 function readVersion(pythonPath: string): string {
   const result = tl.tool(pythonPath).arg("--version").execSync({ silent: true } as IExecSyncOptions);
@@ -37,6 +37,8 @@ async function run(): Promise<void> {
 
     const uv = await ensureUv({ version: inputs.uvVersion, autoInstall: inputs.autoInstallUv, addToPath: true });
     const { installed, primary } = await group("Install Python versions", () => installPythons(uv, inputs, readVersion));
+
+    if (inputs.ensurePip) await group("Ensure pip", () => ensurePip(uv, inputs, installed));
 
     // Los pasos siguientes heredan las preferencias de uv (UvVenv, UvRun, scripts...).
     for (const [key, value] of Object.entries(uvPythonEnv(inputs))) tl.setVariable(key, value);

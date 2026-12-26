@@ -35,10 +35,44 @@
   },
   "overrides": {
     "archiver-utils": {
-      "glob": "^14.0.2"
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      }
     },
     "tfx-cli": {
-      "glob": "^14.0.2"
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      }
+    },
+    "test-exclude": {
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      },
+      "minimatch": "^11.0.18"
+    },
+    "@jest/reporters": {
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      }
+    },
+    "jest-config": {
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      }
+    },
+    "jest-runtime": {
+      "glob": {
+        ".": "^14.0.9",
+        "minimatch": "^11.0.18"
+      }
+    },
+    "glob": {
+      "minimatch": "^11.0.18"
     }
   }
 }

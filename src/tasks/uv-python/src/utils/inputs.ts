@@ -14,6 +14,8 @@ export interface PythonInputs extends CommonInputs {
   /** Permite `pip install` directo sobre el Python default gestionado por uv (PEP 668). */
   allowPipInstall: boolean;
   writePythonVersionFile: boolean;
+  /** Repone `pip` en los Python gestionados que no lo tengan. */
+  ensurePip: boolean;
   pythonPreference: PythonPreference;
   pythonInstallMirror?: string;
 }
@@ -37,6 +39,7 @@ export function getInputs(): PythonInputs {
     setDefault: tl.getBoolInput("setDefault", false),
     allowPipInstall: tl.getBoolInput("allowPipInstall", false),
     writePythonVersionFile: tl.getBoolInput("writePythonVersionFile", false),
+    ensurePip: tl.getBoolInput("ensurePip", false),
     pythonPreference,
     pythonInstallMirror: tl.getInput("pythonInstallMirror", false)?.trim() || undefined,
   };

@@ -272,6 +272,7 @@ Outputs: `uvPath`, `uvVersion`, `uvCacheHit` (`true` when uv came from the agent
 | `versions` | | Versions to install. |
 | `pythonVersionFile` | `.python-version` | Used only when `versions` is empty. |
 | `setDefault` | `true` | The first version becomes the default: `python` and `python3` use it in the following steps (`UV_PYTHON` + PATH). |
+| `ensurePip` | `true` | Ensures every uv-managed Python has its own `pip` (installed only when missing), so `pip` belongs to the default Python. System interpreters are not modified. |
 | `allowPipInstall` | `false` | Allows `pip install` directly on the default uv-managed Python (sets `PIP_BREAK_SYSTEM_PACKAGES=1`). Off by default: without it `pip` fails with `externally-managed-environment` (PEP 668). Prefer `UvVenv`; on self-hosted agents these packages persist between runs. |
 | `writePythonVersionFile` | `false` | Creates `.python-version` with `uv python pin` (only when the versions come from the input). |
 | `pythonPreference` | `managed` | `managed`, `only-managed`, `system` or `only-system` (nothing is downloaded with the last one). |
